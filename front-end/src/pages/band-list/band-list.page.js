@@ -1,0 +1,75 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import bandsService from '../../services/bands.service';
+import './band-list.page.css';
+
+import { useNavigate, useParams } from "react-router-dom";
+
+function withParams(Component) {
+  return props => <Component {...props} 
+    params={useParams()}
+    navigate={useNavigate()}
+  />;
+}
+
+class BandListPage extends React.Component {
+
+    constructor(props) {
+        super(props)
+        this.state = {
+            bands: [],
+        }
+    }
+
+    componentDidMount() {
+        this.loadBands()
+    }
+
+    async loadBands() {
+        try {
+            let res = await bandsService.list();
+            this.setState({ bands: res.data.data })
+        } catch (error) {
+            console.log(error);
+            alert("Não foi possível listar os posts.")
+        }
+    }
+
+    render() {
+
+        return (
+            <div className="container">
+
+                <div className="page-top">
+                    <div className="page-top__title">
+                        <h2>Bandas</h2>
+                        <p>Lista</p>
+                    </div>
+                    <div className="page-top__aside">
+                        <button className="btn btn-primary" onClick={() => this.props.navigate('/band-add')}>
+                            Adicionar
+                        </button>
+                    </div>
+                </div>
+
+                {this.state.bands.map(band => (
+                    <Link to={"/band-detail/" + band.id} key={band.id}>
+                        <div className="band-card">
+                            <div className="band-card__img">
+                                <img src={band.urlimg ?? ""} />
+                            </div>
+                            <div className="band-card__text">
+                                <h4>{band.name}</h4>
+                                <p>{band.description}</p>
+                            </div>
+                        </div>
+                    </Link>
+                ))}
+
+            </div>
+        )
+    }
+
+}
+
+export default withParams(BandListPage);
